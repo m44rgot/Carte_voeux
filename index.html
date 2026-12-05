@@ -16,12 +16,17 @@
           model.traverse((node) => {
             if (node.isMesh) {
               node.frustumCulled = false;
+
+              // Force le fond à être dessiné EN PREMIER, et tous les autres éléments PAR-DESSUS
+              const isFond = node.name.toLowerCase().includes('fond');
+              node.renderOrder = isFond ? 0 : 10;
+
               if (node.material) {
                 const mats = Array.isArray(node.material) ? node.material : [node.material];
                 mats.forEach((m) => {
                   m.side = THREE.DoubleSide;
-                  if (m.transparent) {
-                    m.depthWrite = false;
+                  if (!isFond) {
+                    m.depthTest = false; // Empêche le fond de masquer les timbres et éléments devant lui
                   }
                   m.needsUpdate = true;
                 });
@@ -43,7 +48,7 @@
       id="scene"
     >
         <a-assets>
-          <a-asset-item id="CarteVoeux" response-type="arraybuffer" src="./cartedevoeux.glb?v=5"></a-asset-item>
+          <a-asset-item id="CarteVoeux" response-type="arraybuffer" src="./cartedevoeux.glb?v=6"></a-asset-item>
         </a-assets>
         
         <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
