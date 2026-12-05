@@ -13,11 +13,17 @@
         this.el.addEventListener('model-loaded', (e) => {
           const model = e.detail.model;
           if (!model) return;
+
+          // Recentre automatiquement le modèle 3D sur son milieu exact (X et Y)
+          const box = new THREE.Box3().setFromObject(model);
+          const center = box.getCenter(new THREE.Vector3());
+          model.position.x -= center.x;
+          model.position.y -= center.y;
+
           model.traverse((node) => {
             if (node.isMesh) {
               node.frustumCulled = false;
 
-              // Force le fond à être dessiné EN PREMIER, et tous les autres éléments PAR-DESSUS
               const isFond = node.name.toLowerCase().includes('fond');
               node.renderOrder = isFond ? 0 : 10;
 
@@ -26,7 +32,7 @@
                 mats.forEach((m) => {
                   m.side = THREE.DoubleSide;
                   if (!isFond) {
-                    m.depthTest = false; // Empêche le fond de masquer les timbres et éléments devant lui
+                    m.depthTest = false;
                   }
                   m.needsUpdate = true;
                 });
@@ -40,7 +46,7 @@
 </head>
 <body>
     <a-scene
-      mindar-image="imageTargetSrc: ./ARtargetImage.mind; maxTrack: 1; filterMinCF: 0.0001; filterBeta: 10; missTolerance: 30;"
+      mindar-image="imageTargetSrc: ./ARtargetImage.mind; maxTrack: 1; filterMinCF: 0.0001; filterBeta: 0.01; warmupTolerance: 5; missTolerance: 40;"
       color-space="sRGB"
       renderer="colorManagement: true" 
       device-orientation-permission-ui="enabled: false" 
@@ -59,7 +65,7 @@
                 animation-mixer="clip: *; loop: repeat"
                 position="0 0 0"
                 rotation="90 0 0"
-                scale="0.6 0.6 0.6"
+                scale="0.9 0.9 0.9"
                 src="#CarteVoeux"
                 id="MaCarte"
             ></a-gltf-model>
