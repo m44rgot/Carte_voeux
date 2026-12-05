@@ -4,38 +4,46 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">  
   <title>Carte de Vœux 2027 - AR</title>
-  <!-- Import Scripts for Aframe, mind-ar and Aframe extras for animation -->
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
   <script src="https://cdn.jsdelivr.net/gh/c-frame/aframe-extras@7.6.0/dist/aframe-extras.min.js"></script>
+  <script>
+    // Force l'affichage des objets qui partent d'une échelle 0, des faces inversées et des transparences PNG
+    AFRAME.registerComponent('fix-glb', {
+      init: function () {
+        this.el.addEventListener('model-loaded', () => {
+          this.el.getObject3D('mesh').traverse((node) => {
+            if (node.isMesh) {
+              node.frustumCulled = false;
+              if (node.material) {
+                node.material.side = THREE.DoubleSide;
+                node.material.alphaTest = 0.05;
+                node.material.needsUpdate = true;
+              }
+            }
+          });
+        });
+      }
+    });
+  </script>
 </head>
 <body>
     <a-scene
-      mindar-image="imageTargetSrc: ./ARtargetImage.mind; maxTrack: 1; filterMinCF:0.001; filterBeta:30; missTolerance:30;"
+      mindar-image="imageTargetSrc: ./ARtargetImage.mind; maxTrack: 1; filterMinCF: 0.0001; filterBeta: 10; warmupTolerance: 5; missTolerance: 30;"
       color-space="sRGB"
       renderer="colorManagement: true, physicallyCorrectLights: true" 
       device-orientation-permission-ui="enabled: false" 
       vr-mode-ui="enabled: false"
       id="scene"
     >
-        <!-- Chargement de ta carte de vœux -->
         <a-assets>
           <a-asset-item id="CarteVoeux" response-type="arraybuffer" src="./cartedevoeux.glb"></a-asset-item>
         </a-assets>
+
+        <!-- Éclairage ambiant pour que tous les éléments et couleurs ressortent bien -->
+        <a-light type="ambient" intensity="1.5"></a-light>
+        <a-light type="directional" position="0 2 2" intensity="0.8"></a-light>
         
         <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
         
-        <!-- Affichage et animation de ta carte -->
         <a-entity mindar-image-target="targetIndex: 0">
-            <a-gltf-model
-                animation-mixer="clip: *; loop: repeat"
-                position="0 0 0"
-                rotation="90 0 0"
-                scale="0.5 0.5 0.5"
-                src="#CarteVoeux"
-                id="MaCarte"
-            ></a-gltf-model>
-        </a-entity>
-    </a-scene>
-</body>
-</html>
