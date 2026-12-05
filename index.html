@@ -8,7 +8,6 @@
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
   <script src="https://cdn.jsdelivr.net/gh/c-frame/aframe-extras@7.6.0/dist/aframe-extras.min.js"></script>
   <script>
-    // 1. Corrige les timbres transparents qui se masquent entre eux et empêche le masquage des petits objets
     AFRAME.registerComponent('fix-glb', {
       init: function () {
         this.el.addEventListener('model-loaded', (e) => {
@@ -22,27 +21,13 @@
                 mats.forEach((m) => {
                   m.side = THREE.DoubleSide;
                   if (m.transparent) {
-                    m.depthWrite = false; // Empêche un PNG transparent de bloquer les autres timbres
+                    m.depthWrite = false;
                   }
                   m.needsUpdate = true;
                 });
               }
             }
           });
-        });
-      }
-    });
-
-    // 2. Remet l'animation à l'image 0 au moment exact où la carte est détectée
-    AFRAME.registerComponent('reset-on-scan', {
-      init: function () {
-        const modelEl = document.querySelector('#MaCarte');
-        this.el.addEventListener('targetFound', () => {
-          if (!modelEl || !modelEl.components['animation-mixer']) return;
-          const mixer = modelEl.components['animation-mixer'].mixer;
-          if (mixer) {
-            mixer.setTime(0);
-          }
         });
       }
     });
@@ -58,18 +43,18 @@
       id="scene"
     >
         <a-assets>
-          <a-asset-item id="CarteVoeux" response-type="arraybuffer" src="./cartedevoeux.glb?v=3"></a-asset-item>
+          <a-asset-item id="CarteVoeux" response-type="arraybuffer" src="./cartedevoeux.glb?v=5"></a-asset-item>
         </a-assets>
         
         <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
         
-        <a-entity mindar-image-target="targetIndex: 0" reset-on-scan>
+        <a-entity mindar-image-target="targetIndex: 0">
             <a-gltf-model
                 fix-glb
                 animation-mixer="clip: *; loop: repeat"
                 position="0 0 0"
                 rotation="90 0 0"
-                scale="1 1 1"
+                scale="0.6 0.6 0.6"
                 src="#CarteVoeux"
                 id="MaCarte"
             ></a-gltf-model>
