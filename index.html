@@ -7,6 +7,28 @@
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
   <script src="https://cdn.jsdelivr.net/gh/c-frame/aframe-extras@7.6.0/dist/aframe-extras.min.js"></script>
+  <script>
+    AFRAME.registerComponent('fix-glb', {
+      init: function () {
+        this.el.addEventListener('model-loaded', (e) => {
+          const model = e.detail.model;
+          if (!model) return;
+          model.traverse((node) => {
+            if (node.isMesh) {
+              node.frustumCulled = false;
+              if (node.material) {
+                const mats = Array.isArray(node.material) ? node.material : [node.material];
+                mats.forEach((m) => {
+                  m.side = THREE.DoubleSide;
+                  m.needsUpdate = true;
+                });
+              }
+            }
+          });
+        });
+      }
+    });
+  </script>
 </head>
 <body>
     <a-scene
@@ -18,13 +40,14 @@
       id="scene"
     >
         <a-assets>
-          <a-asset-item id="CarteVoeux" response-type="arraybuffer" src="./cartedevoeux.glb"></a-asset-item>
+          <a-asset-item id="CarteVoeux" response-type="arraybuffer" src="./cartedevoeux.glb?v=2"></a-asset-item>
         </a-assets>
         
         <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
         
         <a-entity mindar-image-target="targetIndex: 0">
             <a-gltf-model
+                fix-glb
                 animation-mixer="clip: *; loop: repeat"
                 position="0 0 0"
                 rotation="90 0 0"
