@@ -8,18 +8,12 @@
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
   <script src="https://cdn.jsdelivr.net/gh/c-frame/aframe-extras@7.6.0/dist/aframe-extras.min.js"></script>
   <script>
+    // 1. Empêche les éléments de passer derrière le fond et désactive le masquage hors champ
     AFRAME.registerComponent('fix-glb', {
       init: function () {
         this.el.addEventListener('model-loaded', (e) => {
           const model = e.detail.model;
           if (!model) return;
-
-          // Recentre automatiquement le modèle 3D sur son milieu exact (X et Y)
-          const box = new THREE.Box3().setFromObject(model);
-          const center = box.getCenter(new THREE.Vector3());
-          model.position.x -= center.x;
-          model.position.y -= center.y;
-
           model.traverse((node) => {
             if (node.isMesh) {
               node.frustumCulled = false;
@@ -42,11 +36,32 @@
         });
       }
     });
+
+    // 2. Démarre l'animation depuis le tout début (0.0s) uniquement quand la carte est scannée
+    AFRAME.registerComponent('play-on-scan', {
+      init: function () {
+        const modelEl = document.querySelector('#MaCarte');
+
+        this.el.addEventListener('targetFound', () => {
+          if (!modelEl) return;
+          const mixerComp = modelEl.components['animation-mixer'];
+          if (mixerComp && mixerComp.mixer) {
+            mixerComp.mixer.setTime(0);
+          }
+          modelEl.setAttribute('animation-mixer', 'timeScale', 1);
+        });
+
+        this.el.addEventListener('targetLost', () => {
+          if (!modelEl) return;
+          modelEl.setAttribute('animation-mixer', 'timeScale', 0);
+        });
+      }
+    });
   </script>
 </head>
 <body>
     <a-scene
-      mindar-image="imageTargetSrc: ./ARtargetImage.mind; maxTrack: 1; filterMinCF: 0.0001; filterBeta: 0.01; warmupTolerance: 5; missTolerance: 40;"
+      mindar-image="imageTargetSrc: ./ARtargetImage.mind; maxTrack: 1; filterMinCF: 0.0001; filterBeta: 0.05; warmupTolerance: 5; missTolerance: 40;"
       color-space="sRGB"
       renderer="colorManagement: true" 
       device-orientation-permission-ui="enabled: false" 
@@ -59,10 +74,10 @@
         
         <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
         
-        <a-entity mindar-image-target="targetIndex: 0">
+        <a-entity mindar-image-target="targetIndex: 0" play-on-scan>
             <a-gltf-model
                 fix-glb
-                animation-mixer="clip: *; loop: repeat"
+                animation-mixer="clip: *; loop: repeat; timeScale: 0"
                 position="0 0 0"
                 rotation="90 0 0"
                 scale="0.9 0.9 0.9"
