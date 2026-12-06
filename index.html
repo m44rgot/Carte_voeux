@@ -80,18 +80,5 @@
             ></a-gltf-model>
         </a-entity>
     </a-scene>
-
-    <div id="debug-log" style="position:fixed;bottom:10px;left:10px;right:10px;background:rgba(0,0,0,0.85);color:#0f0;font:12px monospace;padding:8px;z-index:99999;border-radius:6px;">
-      1. Page chargée...
-    </div>
-    <script>
-      const logBox = document.getElementById('debug-log');
-      const addLog = (msg) => { logBox.innerHTML += '<br>' + msg; };
-      addLog('2. AFRAME : ' + (typeof AFRAME !== 'undefined' ? 'OK' : 'MANQUANT'));
-      window.addEventListener('error', (e) => addLog('ERREUR JS : ' + e.message));
-      const sc = document.querySelector('a-scene');
-      sc.addEventListener('arReady', () => addLog('3. Caméra MindAR prête !'));
-      sc.addEventListener('arError', (e) => addLog('3. ERREUR MindAR : ' + JSON.stringify(e.detail)));
-    </script>
 </body>
 </html>
