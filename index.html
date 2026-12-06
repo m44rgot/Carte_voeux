@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">  
   <title>Carte de Vœux 2027 - AR</title>
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
-  <script src="https://cdn.jsdelivr.net/gh/c-frame/aframe-extras@7.6.0/dist/aframe-extras.min.js"></script>
+  <script src="./mindar-image-aframe.prod.js"></script>
+  <script src="./aframe-extras.min.js"></script>
   <script>
     // 1. Empêche les éléments de passer derrière le fond et désactive le masquage hors champ
     AFRAME.registerComponent('fix-glb', {
@@ -68,7 +68,7 @@
       vr-mode-ui="enabled: false"
       id="scene"
     >
-        <a-assets>
+        <a-assets timeout="30000">
           <a-asset-item id="CarteVoeux" response-type="arraybuffer" src="./cartedevoeux.glb?v=6"></a-asset-item>
         </a-assets>
         
