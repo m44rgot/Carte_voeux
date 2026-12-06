@@ -4,11 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">  
   <title>Carte de Vœux 2027 - AR</title>
-  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="./aframe-master.min.js"></script>
   <script src="./mindar-image-aframe.prod.js"></script>
   <script src="./aframe-extras.min.js"></script>
   <script>
-    // 1. Empêche les éléments de passer derrière le fond et désactive le masquage hors champ
     AFRAME.registerComponent('fix-glb', {
       init: function () {
         this.el.addEventListener('model-loaded', (e) => {
@@ -17,10 +16,8 @@
           model.traverse((node) => {
             if (node.isMesh) {
               node.frustumCulled = false;
-
               const isFond = node.name.toLowerCase().includes('fond');
               node.renderOrder = isFond ? 0 : 10;
-
               if (node.material) {
                 const mats = Array.isArray(node.material) ? node.material : [node.material];
                 mats.forEach((m) => {
@@ -37,11 +34,9 @@
       }
     });
 
-    // 2. Démarre l'animation depuis le tout début (0.0s) uniquement quand la carte est scannée
     AFRAME.registerComponent('play-on-scan', {
       init: function () {
         const modelEl = document.querySelector('#MaCarte');
-
         this.el.addEventListener('targetFound', () => {
           if (!modelEl) return;
           const mixerComp = modelEl.components['animation-mixer'];
@@ -50,7 +45,6 @@
           }
           modelEl.setAttribute('animation-mixer', 'timeScale', 1);
         });
-
         this.el.addEventListener('targetLost', () => {
           if (!modelEl) return;
           modelEl.setAttribute('animation-mixer', 'timeScale', 0);
@@ -86,5 +80,18 @@
             ></a-gltf-model>
         </a-entity>
     </a-scene>
+
+    <div id="debug-log" style="position:fixed;bottom:10px;left:10px;right:10px;background:rgba(0,0,0,0.85);color:#0f0;font:12px monospace;padding:8px;z-index:99999;border-radius:6px;">
+      1. Page chargée...
+    </div>
+    <script>
+      const logBox = document.getElementById('debug-log');
+      const addLog = (msg) => { logBox.innerHTML += '<br>' + msg; };
+      addLog('2. AFRAME : ' + (typeof AFRAME !== 'undefined' ? 'OK' : 'MANQUANT'));
+      window.addEventListener('error', (e) => addLog('ERREUR JS : ' + e.message));
+      const sc = document.querySelector('a-scene');
+      sc.addEventListener('arReady', () => addLog('3. Caméra MindAR prête !'));
+      sc.addEventListener('arError', (e) => addLog('3. ERREUR MindAR : ' + JSON.stringify(e.detail)));
+    </script>
 </body>
 </html>
